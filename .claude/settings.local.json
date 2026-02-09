@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git checkout -b 1-task-backend)",
+      "Bash(.specify/scripts/bash/setup-plan.sh:*)",
+      "Bash(if:*)",
+      "Bash(then ls -1 history/prompts/1-task-backend/*.md)",
+      "Bash(else echo:*)",
+      "Bash(fi)",
+      "Bash(.specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks)",
+      "Bash(then find specs/1-task-backend/checklists -name \"*.md\" -type f)",
+      "Bash(python -c \"import sys; sys.path.insert\\(0, ''.''\\); from src.models.task import Task, TaskCreate, TaskUpdate, TaskResponse; print\\(''SUCCESS: Models import successfully''\\); print\\(f''Task model has {len\\(Task.__fields__\\)} fields''\\)\")",
+      "Bash(python -c \"import secrets; print\\(secrets.token_urlsafe\\(32\\)\\)\")",
+      "Bash(python:*)",
+      "Bash(curl:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nFix Vercel deployment configuration for monorepo structure\n\n- Add vercel.json at root to specify frontend subdirectory\n- Configure build, install, and output directory paths\n- This resolves module resolution errors during Vercel build\n\nCo-Authored-By: Claude Haiku 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git fetch --all --prune)",
+      "Bash(.specify/scripts/bash/create-new-feature.sh --number 1 --short-name \"stateless-chat-api\" --json)",
+      "Bash(pwsh -Command \"./.specify/scripts/powershell/create-new-feature.ps1 -Number 1 -ShortName ''stateless-chat-api'' -Json\")",
+      "Bash(ls -la backend/.git*)",
+      "Bash(find:*)",
+      "Bash(npm install @openai/chatkit-client)",
+      "Bash(npm install openai)",
+      "Bash(npm install:*)",
+      "Bash(npm run dev)",
+      "Bash(powershell Remove-Item:*)",
+      "Bash(bash -c \"cd 'E:\\\\GIAIC\\\\Quarter 4\\\\Hackathon\\\\Hackathon II\\\\Phase 3 - new' && .specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks\":*)",
+      "Bash(dir:*)",
+      "Bash(cmd /c \"dir \"\"E:\\\\GIAIC\\\\Quarter 4\\\\Hackathon\\\\Hackathon II\\\\Phase 3 - new\\\\backend\\\\migrations\"\" /s\")",
+      "Bash(docker --version:*)",
+      "Bash(minikube version:*)",
+      "Bash(helm version:*)",
+      "Bash(minikube start:*)",
+      "Bash(kubectl version:*)",
+      "Bash(Move-Item:*)",
+      "Bash(choco --version:*)",
+      "Bash(choco install:*)",
+      "Bash(timeout 30s bash -c:*)"
+    ]
+  }
+}

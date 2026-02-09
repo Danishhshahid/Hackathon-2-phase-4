@@ -1,0 +1,59 @@
+# Placeholder Configuration for Service Communication and Environment Variables
+# Used for Kubernetes deployment of Todo Chatbot application
+
+# Frontend service configuration
+frontend:
+  image: todo-frontend:latest
+  port: 3000
+  environment:
+    - NEXT_PUBLIC_API_URL=http://backend-service:8000
+    - NEXT_PUBLIC_CHAT_URL=http://chatbot-service:8000
+
+# Backend service configuration
+backend:
+  image: todo-backend:latest
+  port: 8000
+  environment:
+    - DATABASE_URL=postgresql://user:password@postgres-service:5432/todo_db
+    - JWT_SECRET=your_jwt_secret_here
+    - CHATBOT_API_URL=http://chatbot-service:8000
+
+# Chatbot service configuration (integrated in backend)
+chatbot:
+  image: todo-chatbot:latest
+  port: 8000
+  environment:
+    - OPENAI_API_KEY=sk-your-openai-key-here
+    - ANTHROPIC_API_KEY=your-anthropic-key-here
+
+# Service communication addresses (internal to Kubernetes cluster)
+services:
+  frontend-service: "http://frontend-service:3000"
+  backend-service: "http://backend-service:8000"
+  chatbot-service: "http://backend-service:8000"  # Assuming chatbot runs within backend service
+
+# Resource limits and requests
+resources:
+  frontend:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+  backend:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+# Health check endpoints
+health_checks:
+  frontend:
+    path: "/"
+    port: 3000
+  backend:
+    path: "/health"
+    port: 8000

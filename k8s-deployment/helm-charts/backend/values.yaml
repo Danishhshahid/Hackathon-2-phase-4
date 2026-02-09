@@ -1,0 +1,239 @@
+# Default values for backend.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+#
+# Configuration Overview:
+# ----------------------
+# This values file configures the backend service deployment with all necessary
+# environment variables based on backend/.env.example requirements.
+#
+# Required Environment Variables (from backend/.env.example):
+# - DATABASE_URL: PostgreSQL connection string
+# - OPENROUTER_API_KEY: API key for OpenRouter service
+# - OPENROUTER_MODEL: Model to use for OpenRouter (e.g., mistralai/mistral-7b-instruct)
+# - JWT_SECRET_KEY: Secret key for JWT token generation (min 32 characters)
+# - CORS_ORIGINS: Comma-separated list of allowed CORS origins
+# - LOG_LEVEL: Logging level (info, debug, warning, error)
+# - DEBUG: Debug mode flag (true/false)
+# - MAX_CONNECTIONS: Maximum database connection pool size
+#
+# Security Best Practices:
+# -----------------------
+# For production deployments, use Kubernetes secrets for sensitive values:
+# 1. Create a secret: kubectl create secret generic backend-secrets \
+#      --from-literal=database-url='your-db-url' \
+#      --from-literal=jwt-secret-key='your-jwt-secret' \
+#      --from-literal=openrouter-api-key='your-api-key'
+# 2. Set secrets.enabled=true in this file
+# 3. Reference secrets in environment variables using valueFrom.secretKeyRef
+#
+# Consistency with Frontend:
+# -------------------------
+# This values file follows the same structure as frontend/values.yaml for
+# consistency across all service Helm charts.
+
+
+# Number of backend pod replicas to run
+replicaCount: 1
+
+# Docker image configuration for the backend service
+image:
+  repository: backend
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Automatically mount a ServiceAccount's API credentials?
+  automount: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+# Kubernetes Service configuration
+service:
+  type: ClusterIP
+  port: 8000
+  targetPort: 8000
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: backend.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: backend-tls
+  #    hosts:
+  #      - backend.local
+
+# Resource limits and requests for the backend pods
+resources: {}
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  # limits:
+  #   cpu: 500m
+  #   memory: 512Mi
+  # requests:
+  #   cpu: 250m
+  #   memory: 256Mi
+
+# Health check probes for the backend service
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Horizontal Pod Autoscaler configuration
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# Additional volumes on the output Deployment definition.
+volumes: []
+# - name: foo
+#   secret:
+#     secretName: mysecret
+#     optional: false
+
+# Additional volumeMounts on the output Deployment definition.
+volumeMounts: []
+# - name: foo
+#   mountPath: "/etc/foo"
+#   readOnly: true
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Environment variables for the backend service
+env:
+  # Server configuration
+  - name: HOST
+    value: "0.0.0.0"
+  - name: PORT
+    value: "8000"
+  
+  # Environment settings
+  - name: ENVIRONMENT
+    value: "production"
+  - name: DEBUG
+    value: "false"
+  - name: LOG_LEVEL
+    value: "info"
+  
+  # Database configuration
+  # IMPORTANT: Replace with your actual database URL or use a secret
+  - name: DATABASE_URL
+    value: "postgresql://neondb_owner:npg_s6EBm9yqPiaf@ep-hidden-snow-aiwxe29m-pooler.c-4.us-east-1.aws.neon.tech/neondb?sslmode=require"
+  - name: MAX_CONNECTIONS
+    value: "10"
+  
+  # JWT Authentication
+  # SECURITY WARNING: Use Kubernetes secrets for sensitive values in production
+  - name: JWT_SECRET_KEY
+    value: "test-secret-key-for-development-min-32-characters-long-change-in-production"
+  - name: JWT_ALGORITHM
+    value: "HS256"
+  - name: ACCESS_TOKEN_EXPIRE_MINUTES
+    value: "30"
+  
+  # CORS configuration
+  - name: CORS_ORIGINS
+    value: "http://frontend:3000,http://localhost:3000"
+  
+  # API settings
+  - name: API_BASE_URL
+    value: "http://backend:8000"
+  - name: CHAT_TIMEOUT_MS
+    value: "30000"
+  
+  # MCP Server settings
+  - name: MCP_SERVER_HOST
+    value: "0.0.0.0"
+  - name: MCP_SERVER_PORT
+    value: "8000"
+  
+  # External service URLs
+  # Note: Chatbot service typically runs on port 8000, adjust if different
+  - name: CHATBOT_SERVICE_URL
+    value: "http://chatbot:8000"
+  
+  # OpenRouter API Configuration
+  # SECURITY WARNING: Use Kubernetes secrets for API keys in production
+  # Uncomment and configure the secret reference below for production use
+  - name: OPENROUTER_API_KEY
+    value: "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"
+    # For production, use a secret reference instead:
+    # valueFrom:
+    #   secretKeyRef:
+    #     name: backend-secrets
+    #     key: openrouter-api-key
+  - name: OPENROUTER_MODEL
+    value: "mistralai/mistral-7b-instruct"
+
+# Secrets configuration
+# Create a Kubernetes secret with sensitive values for production use
+# Example:
+#   kubectl create secret generic backend-secrets \
+#     --from-literal=database-url='postgresql://user:password@host:5432/db' \
+#     --from-literal=jwt-secret-key='your-secure-jwt-secret-key-min-32-chars' \
+#     --from-literal=openrouter-api-key='your-openrouter-api-key'
+secrets:
+  # Set to true to use Kubernetes secrets for sensitive environment variables
+  enabled: false
+  # Name of the secret to create or reference
+  name: backend-secrets
+  # Secret data (only used if secrets.enabled is true and secrets.create is true)
+  create: false
+  data: {}
+    # database-url: ""
+    # jwt-secret-key: ""
+    # openrouter-api-key: ""
